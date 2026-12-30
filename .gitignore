@@ -23,3 +23,8 @@ dist/
 # System files
 .DS_Store
 Thumbs.db
+
+# Local database backups
+*.dump
+*.backup
+*.sql
