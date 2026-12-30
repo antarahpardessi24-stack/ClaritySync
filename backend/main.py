@@ -30,14 +30,27 @@ app = FastAPI(
     description="AI-assisted project requirement analysis and collaboration platform",
     version="3.0.0",
 )
+FRONTEND_URL = os.getenv("FRONTEND_URL", "")
+
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+if FRONTEND_URL:
+    allowed_origins.extend(
+        origin.strip()
+        for origin in FRONTEND_URL.split(",")
+        if origin.strip()
+    )
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 # Database tables. Existing project_analyses rows remain compatible because
 # Round 2 information is stored in the existing JSONB analysis_result column.
