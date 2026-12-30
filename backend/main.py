@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import secrets
 import time
 import uuid
 from datetime import date as date_type, time as time_type
@@ -80,7 +81,33 @@ class CalendarEvent(Base):
 
 Base.metadata.create_all(bind=engine)
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token")
+# Anonymous visitors share a dedicated demo workspace. Its random password is never
+# exposed, and existing registered users and their records remain untouched.
+PUBLIC_WORKSPACE_ID = uuid.UUID("d8d8f8e0-8d20-4a7d-bd6d-5e67778f2a11")
+
+def ensure_public_workspace():
+    db = next(get_db())
+    try:
+        workspace = db.query(User).filter(User.user_id == PUBLIC_WORKSPACE_ID).first()
+        if workspace is None:
+            workspace = User(
+                user_id=PUBLIC_WORKSPACE_ID,
+                full_name="ClaritySync Public Workspace",
+                email="public-workspace@claritysync.local",
+                password_hash=hash_password(secrets.token_urlsafe(48)),
+                role="freelancer",
+            )
+            db.add(workspace)
+            db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+ensure_public_workspace()
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token", auto_error=False)
 
 
 # Request schemas
@@ -184,11 +211,13 @@ def login_for_swagger(data: OAuth2PasswordRequestForm = Depends(), db: Session =
     return {"access_token": create_access_token(str(user.user_id), user.role), "token_type": "bearer"}
 
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+def get_current_user(token: Optional[str] = Depends(oauth2_scheme), db: Session = Depends(get_db)):
     credentials_error = HTTPException(
         status_code=401, detail="Invalid or expired login session.",
         headers={"WWW-Authenticate": "Bearer"},
     )
+    if not token:
+        raise credentials_error
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         subject = payload.get("sub")
@@ -201,6 +230,16 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     if not user:
         raise credentials_error
     return user
+
+
+def get_workspace_user(token: Optional[str] = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+    """Use the signed-in user's workspace when a valid token exists; otherwise use the public demo workspace."""
+    if token:
+        return get_current_user(token, db)
+    workspace = db.query(User).filter(User.user_id == PUBLIC_WORKSPACE_ID).first()
+    if not workspace:
+        raise HTTPException(status_code=503, detail="The public workspace is not available. Please try again shortly.")
+    return workspace
 
 
 @app.get("/api/auth/me")
@@ -389,7 +428,7 @@ def get_owned_analysis(analysis_id: uuid.UUID, user: User, db: Session) -> Proje
 
 
 @app.post("/api/analyze")
-def analyze_project(data: AnalysisRequest, current_user: User = Depends(get_current_user),
+def analyze_project(data: AnalysisRequest, current_user: User = Depends(get_workspace_user),
                     db: Session = Depends(get_db)):
     try:
         client = get_gemini_client()
@@ -424,7 +463,7 @@ def analyze_project(data: AnalysisRequest, current_user: User = Depends(get_curr
 
 @app.post("/api/analyses/{analysis_id}/client-answers")
 def add_client_answers(analysis_id: uuid.UUID, data: ClientAnswersRequest,
-                       current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+                       current_user: User = Depends(get_workspace_user), db: Session = Depends(get_db)):
     """Append client answers as evidence and create a new saved analysis revision."""
     old = get_owned_analysis(analysis_id, current_user, db)
     previous = dict(old.analysis_result or {})
@@ -468,7 +507,7 @@ def add_client_answers(analysis_id: uuid.UUID, data: ClientAnswersRequest,
 
 @app.put("/api/analyses/{analysis_id}/brief")
 def save_brief_revision(analysis_id: uuid.UUID, data: BriefApprovalRequest,
-                        current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+                        current_user: User = Depends(get_workspace_user), db: Session = Depends(get_db)):
     row = get_owned_analysis(analysis_id, current_user, db)
     result = dict(row.analysis_result or {})
     required = {"objectives", "scope", "timeline", "responsibilities", "acceptance_criteria"}
@@ -491,7 +530,7 @@ def save_brief_revision(analysis_id: uuid.UUID, data: BriefApprovalRequest,
 
 
 @app.get("/api/analyses/latest")
-def latest_analysis(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def latest_analysis(current_user: User = Depends(get_workspace_user), db: Session = Depends(get_db)):
     row = db.query(ProjectAnalysis).filter(ProjectAnalysis.user_id == current_user.user_id).order_by(
         ProjectAnalysis.created_at.desc()).first()
     if not row:
@@ -502,7 +541,7 @@ def latest_analysis(current_user: User = Depends(get_current_user), db: Session 
 
 
 @app.get("/api/analyses/{analysis_id}")
-def get_analysis(analysis_id: uuid.UUID, current_user: User = Depends(get_current_user),
+def get_analysis(analysis_id: uuid.UUID, current_user: User = Depends(get_workspace_user),
                  db: Session = Depends(get_db)):
     row = get_owned_analysis(analysis_id, current_user, db)
     result = dict(row.analysis_result or {})
@@ -519,14 +558,14 @@ def event_to_dict(event: CalendarEvent):
 
 
 @app.get("/api/events")
-def list_events(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_events(current_user: User = Depends(get_workspace_user), db: Session = Depends(get_db)):
     rows = db.query(CalendarEvent).filter(CalendarEvent.user_id == current_user.user_id).order_by(
         CalendarEvent.event_date, CalendarEvent.event_time).all()
     return [event_to_dict(row) for row in rows]
 
 
 @app.post("/api/events", status_code=201)
-def create_event(data: CalendarEventRequest, current_user: User = Depends(get_current_user),
+def create_event(data: CalendarEventRequest, current_user: User = Depends(get_workspace_user),
                  db: Session = Depends(get_db)):
     try:
         event_date = date_type.fromisoformat(data.date)
@@ -544,7 +583,7 @@ def create_event(data: CalendarEventRequest, current_user: User = Depends(get_cu
 
 @app.put("/api/events/{event_id}")
 def update_event(event_id: uuid.UUID, data: CalendarEventRequest,
-                 current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+                 current_user: User = Depends(get_workspace_user), db: Session = Depends(get_db)):
     row = db.query(CalendarEvent).filter(CalendarEvent.event_id == event_id,
                                          CalendarEvent.user_id == current_user.user_id).first()
     if not row:
@@ -561,7 +600,7 @@ def update_event(event_id: uuid.UUID, data: CalendarEventRequest,
 
 
 @app.delete("/api/events/{event_id}", status_code=204)
-def delete_event(event_id: uuid.UUID, current_user: User = Depends(get_current_user),
+def delete_event(event_id: uuid.UUID, current_user: User = Depends(get_workspace_user),
                  db: Session = Depends(get_db)):
     row = db.query(CalendarEvent).filter(CalendarEvent.event_id == event_id,
                                          CalendarEvent.user_id == current_user.user_id).first()

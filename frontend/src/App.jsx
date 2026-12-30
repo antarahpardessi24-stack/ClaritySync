@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
  
 const API_BASE = import.meta.env.VITE_API_URL || "/api";
 const API_URL = `${API_BASE}/analyze`;
-const authHeaders = () => ({ Authorization: `Bearer ${sessionStorage.getItem("claritysync-access-token") || ""}` });
+const authHeaders = () => ({});
 const getLocalDate = (date = new Date()) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -37,34 +37,24 @@ function Brand() {
   );
 }
  
-function Header({ page, setPage, user, onLogout, onLogin, onSignup }) {
+function Header({ page, setPage }) {
   return (
     <header className="site-header">
       <Brand />
       <nav className="main-nav" aria-label="Main navigation">
-        <button className={page === "dashboard" || page === "home" ? "active" : ""} onClick={() => setPage(user ? "dashboard" : "home")}>{user ? "Dashboard" : "Home"}</button>
-        {user && <button className={page === "brief" ? "active" : ""} onClick={() => setPage("brief")}>Create a Brief</button>}
-        {user && <button className={page === "calendar" ? "active" : ""} onClick={() => setPage("calendar")}>Calendar</button>}
+        <button className={page === "dashboard" || page === "home" ? "active" : ""} onClick={() => setPage("dashboard")}>Dashboard</button>
+        <button className={page === "brief" ? "active" : ""} onClick={() => setPage("brief")}>Create a Brief</button>
+        <button className={page === "calendar" ? "active" : ""} onClick={() => setPage("calendar")}>Calendar</button>
         <button className={page === "about" ? "active" : ""} onClick={() => setPage("about")}>About Us</button>
       </nav>
       <div className="header-account">
-        {user ? (
-          <>
-            <span className="header-user">{user.full_name} · {user.role}</span>
-            <button className="nav-cta" onClick={onLogout}>Log out</button>
-          </>
-        ) : (
-          <>
-            <button className="header-login-button" onClick={onLogin}>Log in</button>
-            <button className="nav-cta" onClick={onSignup}>Create account ↗</button>
-          </>
-        )}
+        <span className="header-user">Public workspace</span>
       </div>
     </header>
   );
 }
  
-function Footer({ setPage, user }) {
+function Footer({ setPage }) {
   return (
     <footer className="site-footer">
       <div className="footer-top">
@@ -74,9 +64,9 @@ function Footer({ setPage, user }) {
         </div>
  
         <div className="footer-links">
-          <button onClick={() => setPage(user ? "dashboard" : "home")}>{user ? "Dashboard" : "Home"}</button>
-          {user && <button onClick={() => setPage("brief")}>Create a Brief</button>}
-          {user && <button onClick={() => setPage("calendar")}>Calendar</button>}
+          <button onClick={() => setPage("dashboard")}>Dashboard</button>
+          <button onClick={() => setPage("brief")}>Create a Brief</button>
+          <button onClick={() => setPage("calendar")}>Calendar</button>
           <button onClick={() => setPage("about")}>About Us</button>
           <a href={GITHUB} target="_blank" rel="noreferrer">
             GitHub ↗
@@ -1066,54 +1056,11 @@ function AboutPage({ setPage }) {
   );
 }
 
-function AuthPage({ mode, setMode, onAuthenticated }) {
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const isSignup = mode === "signup";
-
-  async function submit(event) {
-    event.preventDefault(); setLoading(true); setError("");
-    try {
-      const response = await fetch(`${API_BASE}/auth/${isSignup ? "register" : "login"}`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(isSignup ? { full_name: fullName.trim(), email: email.trim(), password, role: "freelancer" } : { email: email.trim(), password }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.detail || "We couldn't complete your request. Please try again.");
-      if (!data.access_token || !data.user) throw new Error("The server response was incomplete. Please try again.");
-      sessionStorage.setItem("claritysync-access-token", data.access_token);
-      onAuthenticated(data.user);
-    } catch (err) {
-      setError(err.message === "Failed to fetch" ? "Cannot connect to ClaritySync. Make sure the backend is running on port 8000." : err.message);
-    } finally { setLoading(false); }
-  }
-
-  return <main className="auth-page"><section className="auth-card">
-    <div className="auth-brand"><span className="brand-mark">C</span> ClaritySync</div>
-    <span className="eyebrow">{isSignup ? "CREATE YOUR FREELANCER ACCOUNT" : "WELCOME BACK"}</span>
-    <h1>{isSignup ? <>Start with <em>clarity.</em></> : <>Welcome <em>back.</em></>}</h1>
-    <p className="auth-intro">{isSignup ? "Create your private workspace to analyse client requests, organise briefs and manage project commitments." : "Log in to access your private project workspace, saved analyses and calendar."}</p>
-    <form className="auth-form" onSubmit={submit}>
-      {isSignup && <label>Full name<input autoComplete="name" required minLength="2" maxLength="150" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Your full name"/></label>}
-      <label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
-      <label>Password<input type="password" autoComplete={isSignup ? "new-password" : "current-password"} required minLength={isSignup ? 8 : undefined} maxLength={72} value={password} onChange={e=>setPassword(e.target.value)} placeholder={isSignup ? "At least 8 characters" : "Enter your password"}/></label>
-      {error && <p className="auth-error" role="alert">{error}</p>}
-      <button className="primary-button auth-submit" type="submit" disabled={loading}>{loading ? "Please wait..." : isSignup ? "Create freelancer account ↗" : "Log in to your workspace ↗"}</button>
-    </form>
-    <p className="auth-switch">{isSignup ? "Already have an account?" : "New to ClaritySync?"}<button className="text-button" onClick={()=>{setError("");setMode(isSignup ? "login" : "signup");}}>{isSignup ? "Log in" : "Create account"}</button></p>
-    <p className="auth-footnote">Your workspace is private. Only your account can access its saved analyses and calendar events.</p>
-  </section></main>;
-}
-
-function DashboardPage({ setPage, user }) {
+function DashboardPage({ setPage }) {
   const [analysis, setAnalysis] = useState(null);
   const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(Boolean(user));
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
-    if (!user) { setAnalysis(null); setEvents([]); setLoading(false); return; }
     let active = true;
     Promise.all([
       fetch(`${API_BASE}/analyses/latest`, {headers:authHeaders()}).then(async r => {
@@ -1127,16 +1074,15 @@ function DashboardPage({ setPage, user }) {
       .catch(err => console.error("Dashboard data:",err))
       .finally(()=>{if(active)setLoading(false);});
     return ()=>{active=false;};
-  }, [user?.user_id]);
+  }, []);
   const today = getLocalDate();
   const upcoming = events.filter(e=>e.date>=today).sort((a,b)=>(a.date+(a.time || "")).localeCompare(b.date+(b.time || ""))).slice(0,4);
-  if (!user) return <HomePage setPage={setPage} />;
   return <main className="inner-page section-wrap module-page dashboard-page">
-    <div className="inner-heading"><span className="eyebrow">YOUR CLARITY WORKSPACE</span><h1>Your projects, <em>at a glance.</em></h1><p>A private overview of your analyses and upcoming commitments.</p></div>
-    <div className="dashboard-welcome"><div><h2 className="dashboard-brand-quote">“Every project begins with <em>clarity.</em>”</h2><p>Your account's personal project workspace.</p></div><button className="primary-button" onClick={()=>setPage("brief")}>Analyse a request ↗</button></div>
+    <div className="inner-heading"><span className="eyebrow">YOUR CLARITY WORKSPACE</span><h1>Your projects, <em>at a glance.</em></h1><p>A shared overview of analyses and upcoming commitments.</p></div>
+    <div className="dashboard-welcome"><div><h2 className="dashboard-brand-quote">“Every project begins with <em>clarity.</em>”</h2><p>Your ClaritySync public project workspace.</p></div><button className="primary-button" onClick={()=>setPage("brief")}>Analyse a request ↗</button></div>
     <section className="dashboard-stats">
-      <article className="dashboard-stat"><span className="eyebrow">LATEST ANALYSIS</span><strong>{loading?"…":analysis?"1":"0"}</strong><p>{analysis?"Saved to your account":"No analysis yet"}</p></article>
-      <article className="dashboard-stat"><span className="eyebrow">UPCOMING EVENTS</span><strong>{loading?"…":upcoming.length}</strong><p>Saved in your account</p></article>
+      <article className="dashboard-stat"><span className="eyebrow">LATEST ANALYSIS</span><strong>{loading?"…":analysis?"1":"0"}</strong><p>{analysis?"Saved in this workspace":"No analysis yet"}</p></article>
+      <article className="dashboard-stat"><span className="eyebrow">UPCOMING EVENTS</span><strong>{loading?"…":upcoming.length}</strong><p>Saved in this workspace</p></article>
       <article className="dashboard-stat"><span className="eyebrow">CONFIRMED ITEMS</span><strong>{analysis?.confirmed?.length ?? "—"}</strong><p>From your latest analysis</p></article>
       <article className="dashboard-stat"><span className="eyebrow">OPEN QUESTIONS</span><strong>{analysis?.clarification_questions?.length ?? "—"}</strong><p>To clarify with your client</p></article>
     </section>
@@ -1172,112 +1118,40 @@ function ClientQuestionPage({ token }) {
 }
 
 export default function App() {
-  const [page, setPage] = useState("home");
-  const [authMode, setAuthMode] = useState("login");
-  const [showAuth, setShowAuth] = useState(false);
-  const [user, setUser] = useState(null);
-  const [authReady, setAuthReady] = useState(false);
- 
-  useEffect(() => {
-    async function restoreSession() {
-      const token = sessionStorage.getItem("claritysync-access-token");
-      if (!token) { setAuthReady(true); return; }
-      try {
-        const response = await fetch(`${API_BASE}/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!response.ok) throw new Error("Session expired");
-        const currentUser = await response.json();
-        setUser(currentUser);
-      } catch {
-        sessionStorage.removeItem("claritysync-access-token");
-      } finally {
-        setAuthReady(true);
-      }
-    }
-    restoreSession();
-  }, []);
- 
+  const [page, setPage] = useState("dashboard");
+
   function navigate(nextPage) {
-    const protectedPages = ["brief", "calendar"];
-    if (!user && protectedPages.includes(nextPage)) {
-      setAuthMode("login");
-      setShowAuth(true);
-      return;
-    }
     setPage(nextPage);
-    setShowAuth(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
- 
-  function openLogin() { setAuthMode("login"); setShowAuth(true); window.scrollTo({ top: 0, behavior: "smooth" }); }
-  function openSignup() { setAuthMode("signup"); setShowAuth(true); window.scrollTo({ top: 0, behavior: "smooth" }); }
- 
-  function handleAuthenticated(authenticatedUser) {
-    setUser(authenticatedUser);
-    setShowAuth(false);
-    setPage("dashboard");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
- 
-  function handleLogout() {
-    sessionStorage.removeItem("claritysync-access-token");
-    setUser(null);
-    setPage("dashboard");
-    setShowAuth(false);
-  }
- 
+
   const clientMatch = window.location.pathname.match(/^\/client\/([a-f0-9]+)$/i);
   if (clientMatch) return <div className="app"><div className="page-frame"><ClientQuestionPage token={clientMatch[1]} /></div></div>;
 
-  if (!authReady) {
-    return <div className="app"><div className="page-frame auth-loading">Preparing your ClaritySync workspace...</div></div>;
-  }
- 
   return (
     <div className="app">
       <div className="page-frame">
-        <Header
-          page={page}
-          setPage={navigate}
-          user={user}
-          onLogout={handleLogout}
-          onLogin={openLogin}
-          onSignup={openSignup}
-        />
- 
-        {user && (
-          <div className="signed-in-banner">
-            Signed in as <strong>{user.full_name}</strong> · {user.role === "client" ? "Client workspace" : "Freelancer workspace"}
+        <Header page={page} setPage={navigate} />
+        {page === "home" && <HomePage setPage={navigate} />}
+        {page === "dashboard" && <DashboardPage setPage={navigate} />}
+        {page === "brief" && <BriefPage />}
+        {page === "calendar" && <CalendarPage />}
+        {page === "scope" && <ScopePage />}
+        {page === "connect" && <ConnectPage />}
+        {page === "pulse" && <PulsePage />}
+        {page === "about" && <AboutPage setPage={navigate} />}
+        <section className="closing-cta section-wrap">
+          <div>
+            <span className="eyebrow">LET'S STAY CONNECTED</span>
+            <h2>Connect with <em>ClaritySync.</em></h2>
+            <p>Explore the project, follow the development journey and connect professionally.</p>
           </div>
-        )}
- 
-        {showAuth ? (
-          <AuthPage mode={authMode} setMode={setAuthMode} onAuthenticated={handleAuthenticated} />
-        ) : (
-          <>
-            {page === "home" && <HomePage setPage={navigate} />}
-            {page === "dashboard" && (user ? <DashboardPage setPage={navigate} user={user} /> : <HomePage setPage={navigate} />)}
-            {page === "brief" && user && <BriefPage />}
-            {page === "calendar" && user && <CalendarPage />}
-            {page === "about" && <AboutPage setPage={navigate} />}
-          </>
-        )}
- 
-        {!showAuth && (
-          <section className="closing-cta section-wrap">
-            <div>
-              <span className="eyebrow">LET'S STAY CONNECTED</span>
-              <h2>Connect with <em>ClaritySync.</em></h2>
-              <p>Explore the project, follow the development journey and connect professionally.</p>
-            </div>
-            <div className="hero-actions">
-              <a className="primary-button" href={GITHUB} target="_blank" rel="noreferrer">GitHub ↗</a>
-              <a className="primary-button" href={LINKEDIN} target="_blank" rel="noreferrer">LinkedIn ↗</a>
-            </div>
-          </section>
-        )}
-        <Footer setPage={navigate} user={user} />
+          <div className="hero-actions">
+            <a className="primary-button" href={GITHUB} target="_blank" rel="noreferrer">GitHub ↗</a>
+            <a className="primary-button" href={LINKEDIN} target="_blank" rel="noreferrer">LinkedIn ↗</a>
+          </div>
+        </section>
+        <Footer setPage={navigate} />
       </div>
     </div>
   );
