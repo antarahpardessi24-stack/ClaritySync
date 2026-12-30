@@ -17,7 +17,6 @@ It helps freelancers transform unstructured client requests into clear, organise
 | Detail | Information |
 |---|---|
 | Hackathon | CodePulse Hackathon |
-| Problem Statement | BriefReady |
 | Project | ClaritySync |
 | Participation | Individual / Solo |
 | Developer | Antarah Pardessi |
