@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
  
-const API_BASE = "/api";
+const API_BASE = import.meta.env.VITE_API_URL || "/api";
 const API_URL = `${API_BASE}/analyze`;
 const authHeaders = () => ({ Authorization: `Bearer ${sessionStorage.getItem("claritysync-access-token") || ""}` });
 const getLocalDate = (date = new Date()) => {
