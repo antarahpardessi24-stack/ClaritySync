@@ -4,7 +4,7 @@
 
 **ClaritySync** is an AI-assisted project communication and requirements management platform designed to help freelancers transform unstructured client requests into clear, organised and actionable project briefs.
 
-It helps freelancers identify missing information, detect ambiguous instructions, generate clarification questions and establish clearer project expectations before starting work.
+It helps identify missing information, detect ambiguous instructions, generate clarification questions and establish clearer project expectations before work begins.
 
 <p align="center">
   <a href="https://clarity-sync-six.vercel.app/"><strong>🌐 Visit Live Application</strong></a>
@@ -14,13 +14,12 @@ It helps freelancers identify missing information, detect ambiguous instructions
 
 ## 🚀 Live Application
 
-**Website:** https://clarity-sync-six.vercel.app/
-
-**GitHub Repository:** https://github.com/antarahpardessi24-stack/ClaritySync
-
-**Backend API:** https://claritysync-7iou.onrender.com
-
-**API Documentation:** https://claritysync-7iou.onrender.com/docs
+| Resource | Link |
+|---|---|
+| **Live Website** | https://clarity-sync-six.vercel.app/ |
+| **GitHub Repository** | https://github.com/antarahpardessi24-stack/ClaritySync |
+| **Backend API** | https://claritysync-7iou.onrender.com |
+| **API Documentation** | https://claritysync-7iou.onrender.com/docs |
 
 ---
 
@@ -30,83 +29,110 @@ Freelancers often receive project requirements through emails, messages and othe
 
 Misunderstandings at the beginning of a project can lead to scope confusion, unnecessary revisions and communication problems.
 
-ClaritySync addresses this problem by analysing client requests and converting them into structured project information.
+**ClaritySync** addresses this problem by analysing client requests and converting them into structured project information.
 
-The platform uses AI to assist with requirement analysis while allowing freelancers to review, edit and make decisions about the generated information.
+The platform uses Google's Gemini API to assist with requirement analysis, identify expectation gaps and generate useful clarification questions. Freelancers can review and edit the generated information before using it.
+
+ClaritySync provides a public workspace, allowing visitors to access its project features without mandatory login or registration.
+
+---
 
 ## ✨ Key Features
 
 - **AI-Powered Requirement Analysis:** Analyse original client requests and extract important project information.
 - **Requirement Classification:** Organise findings into Confirmed, Unclear and Missing categories.
 - **Ambiguity Detection:** Identify vague instructions and expectations that need clarification.
-- **Contradiction Detection:** Highlight conflicting requirements in project communication.
-- **Evidence Checking:** Connect identified requirements with supporting information from the original request.
-- **Clarification Questions:** Generate prioritised questions to help freelancers obtain missing project information.
+- **Clarification Questions:** Generate relevant questions to help freelancers obtain missing project information.
 - **Editable Project Brief:** Generate and edit structured briefs covering objectives, scope, timelines, responsibilities and acceptance criteria.
-- **Deliverables Checklist:** Review project deliverables and track checklist items.
-- **Calendar Management:** Manage deadlines, milestones, meetings and reminders.
-- **User Authentication:** Secure freelancer registration and login using JWT-based authentication.
-- **Personal Dashboard:** Access saved project analyses and account-specific calendar information.
+- **Deliverables Checklist:** Convert project requirements into actionable checklist items and track completion.
+- **Calendar Management:** Organise project deadlines, milestones, meetings and reminders.
+- **Public Workspace:** Access the main ClaritySync features without login or account creation.
+- **Responsive Interface:** Use the platform through a clean interface designed for desktop and mobile screens.
+
+---
 
 ## ⚙️ How It Works
 
-1. **Submit a Client Request**  
-   The freelancer pastes the original project instructions into ClaritySync.
+**1. Submit a Client Request**
 
-2. **Analyse Requirements**  
-   The system processes the request and identifies confirmed, unclear and missing information.
+The freelancer pastes the original project instructions into ClaritySync.
 
-3. **Identify Expectation Gaps**  
-   Ambiguous instructions and potential contradictions are highlighted.
+**2. Analyse Requirements**
 
-4. **Generate Clarification Questions**  
-   The platform suggests questions that freelancers can discuss with clients.
+The AI processes the request and identifies confirmed, unclear and missing information.
 
-5. **Create a Structured Project Brief**  
-   The analysis is transformed into an editable project brief.
+**3. Identify Expectation Gaps**
 
-6. **Organise Project Deliverables**  
-   Freelancers can review deliverables and organise project commitments using the calendar.
+The platform highlights vague instructions and requirements that need further clarification.
+
+**4. Generate Clarification Questions**
+
+ClaritySync suggests relevant questions that can be discussed with the client before the project begins.
+
+**5. Create a Structured Project Brief**
+
+The analysis is transformed into an editable project brief containing objectives, scope, timelines, responsibilities and acceptance criteria.
+
+**6. Organise Project Deliverables**
+
+Freelancers can review the generated deliverables checklist and organise project commitments using the calendar.
+
+---
 
 ## 🛠️ Technology Stack
 
 | Component | Technologies |
 |---|---|
 | Frontend | React.js, Vite, JavaScript |
+| Styling | CSS |
 | Backend | Python, FastAPI |
 | AI Integration | Google Gemini API |
 | Database | PostgreSQL, Neon |
 | ORM | SQLAlchemy |
 | Data Validation | Pydantic |
-| Authentication | JWT, Passlib |
 | API Communication | REST API |
 | Frontend Deployment | Vercel |
 | Backend Deployment | Render |
 | Version Control | Git, GitHub |
 
+---
+
 ## 🏗️ System Architecture
 
+ClaritySync follows a frontend-backend architecture. The frontend communicates with the FastAPI backend through REST API requests. The backend processes requests, interacts with the Gemini API and stores project information in PostgreSQL.
+
 ```text
-             USER
-               |
-               |
-        React + Vite
-          FRONTEND
-           (Vercel)
-               |
-               |
-          REST API
-               |
-               |
-          FastAPI
-          BACKEND
-           (Render)
-            /    \
-           /      \
-          /        \
-   PostgreSQL    Gemini API
-     (Neon)       (Google)
+                  USER
+                    |
+                    |
+             React + Vite
+               FRONTEND
+                (Vercel)
+                    |
+                    |
+                REST API
+                    |
+                    |
+                FastAPI
+                BACKEND
+                (Render)
+                /      \
+               /        \
+              /          \
+       PostgreSQL      Gemini API
+         (Neon)         (Google)
 ```
+
+### Architecture Components
+
+- **Frontend:** Provides the user interface for submitting project requests, reviewing AI analysis, managing briefs and using the calendar.
+- **Backend:** Handles API requests, application logic, validation and database operations.
+- **Gemini API:** Processes project requirements and assists with AI-powered analysis and brief generation.
+- **PostgreSQL:** Stores project analyses and calendar information.
+- **Vercel:** Hosts the frontend application.
+- **Render:** Hosts the backend API.
+
+---
 
 ## 📂 Project Structure
 
@@ -126,6 +152,7 @@ ClaritySync/
 │   │   ├── App.jsx
 │   │   ├── App.css
 │   │   └── main.jsx
+│   │
 │   ├── package.json
 │   └── vite.config.js
 │
@@ -135,9 +162,13 @@ ClaritySync/
 └── README.md
 ```
 
+---
+
 ## 💻 Installation and Local Setup
 
 ### Prerequisites
+
+Make sure you have the following installed:
 
 - Python 3
 - Node.js and npm
@@ -177,7 +208,7 @@ Activate the virtual environment on Windows:
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+Install the required dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -193,12 +224,12 @@ DB_PORT=5432
 DB_NAME=claritysync
 
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MODEL=your_configured_gemini_model
 
 JWT_SECRET_KEY=your_secure_random_secret
 ```
 
-Start the FastAPI server:
+Start the backend server:
 
 ```bash
 python -m uvicorn main:app --reload --port 8000
@@ -206,11 +237,15 @@ python -m uvicorn main:app --reload --port 8000
 
 Backend API:
 
-`http://127.0.0.1:8000`
+```text
+http://127.0.0.1:8000
+```
 
 API documentation:
 
-`http://127.0.0.1:8000/docs`
+```text
+http://127.0.0.1:8000/docs
+```
 
 ### 3. Frontend Setup
 
@@ -226,7 +261,7 @@ Install dependencies:
 npm install
 ```
 
-Start the development server:
+Start the frontend development server:
 
 ```bash
 npm run dev
@@ -234,55 +269,89 @@ npm run dev
 
 Open the local development URL displayed in your terminal, usually:
 
-`http://localhost:5173`
+```text
+http://localhost:5173
+```
+
+---
 
 ## ☁️ Deployment
 
-ClaritySync is deployed using separate frontend and backend services.
+ClaritySync is deployed using separate frontend and backend hosting services.
 
-**Frontend — Vercel**
+### Frontend — Vercel
 
+The React and Vite frontend is deployed on Vercel.
+
+**Live URL:**  
 https://clarity-sync-six.vercel.app/
 
-**Backend — Render**
+### Backend — Render
 
+The Python FastAPI backend is deployed on Render.
+
+**Backend URL:**  
 https://claritysync-7iou.onrender.com
 
-**Database — Neon PostgreSQL**
+**API Documentation:**  
+https://claritysync-7iou.onrender.com/docs
 
-The production database is hosted on Neon PostgreSQL.
+### Database — Neon PostgreSQL
 
-The frontend communicates with the backend using the `VITE_API_URL` environment variable. Backend credentials and API keys are configured separately in the backend hosting environment.
+The production database is hosted using Neon PostgreSQL.
 
-## 🔐 Security
+### Deployment Workflow
 
-- JWT-based authentication.
-- Password hashing.
-- Account-specific access to saved project data.
-- Environment variables for sensitive configuration.
-- Backend database connection kept separate from frontend code.
-- Human review of AI-generated project information.
+1. Push the latest code changes to the GitHub repository.
+2. Vercel builds and deploys the frontend.
+3. Render builds and deploys the backend.
+4. The frontend communicates with the backend through the configured API URL.
+5. The backend connects to PostgreSQL and the Gemini API using server-side environment variables.
 
-**Important:** Never upload `.env` files, database credentials, API keys or JWT secrets to GitHub.
+---
+
+## 🔐 Security and Data Handling
+
+- Sensitive configuration values are stored in environment variables.
+- API keys and database credentials are kept on the backend.
+- The `.env` file should never be committed to GitHub.
+- AI-generated information should be reviewed before being used as final project requirements.
+- The current public workspace is shared between anonymous visitors. Project analyses and calendar information in this workspace are not private.
+
+**Important:** Do not submit confidential client information, passwords, payment details or other sensitive data to the public workspace.
+
+---
 
 ## 🎯 Project Objective
 
 The primary objective of ClaritySync is to reduce misunderstandings between freelancers and clients by making project requirements more structured, transparent and easier to review.
 
-It aims to make project communication more effective and help freelancers begin their work with better-defined expectations.
+It aims to:
+
+- Identify unclear and incomplete project requirements.
+- Reduce communication gaps before project execution.
+- Help freelancers ask better clarification questions.
+- Convert unstructured messages into actionable project briefs.
+- Organise deliverables, deadlines and project commitments.
+
+**The goal is simple: Better conversations. Clearer projects.**
+
+---
 
 ## 👩‍💻 Developer
 
 **Antarah Pardessi**
 
-- GitHub: https://github.com/antarahpardessi24-stack
-- LinkedIn: https://www.linkedin.com/in/antarah-pardessi-652a24456/
+B.Sc. Data Science Student | AI & Data Science Enthusiast
+
+- **GitHub:** https://github.com/antarahpardessi24-stack
+- **LinkedIn:** https://www.linkedin.com/in/antarah-pardessi-652a24456/
 
 ---
 
 <p align="center">
 
-**ClaritySync**
+### ClaritySync
 
 *Better conversations. Clearer projects.*
 
